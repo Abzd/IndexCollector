@@ -27,6 +27,7 @@ scripts/fetch_browser.mjs agent-browser 批量采集（单 daemon，finally clos
 scripts/classify.py       7 类归类、置信度、跨周幂等去重
 scripts/build_report.py   Excel 多 sheet + Markdown 摘要
 scripts/run_week.py       周度编排入口
+scripts/push_via_api.py  github.com 不通时经 API 复刻提交（等效 push）
 data/seen.json            去重指纹库（需持久化）
 data/weekly/*.json        每周结构化数据
 data/raw/browser/         浏览器快照（gitignore）
@@ -80,6 +81,25 @@ node fetch_browser.mjs hk_hsi_notices hk_hkex_new_listings
 ## 每周自动任务
 
 把 [`weekly_task_prompt.md`](weekly_task_prompt.md) 的内容粘贴到 WorkBuddy「自动化」面板，设为每周五 18:00。提示词自包含路径、窗口、口径、命令与失败处理。
+
+## 代码推送
+
+本机已为仓库配置 `credential.helper=store`，凭据保存在用户目录（**不在仓库内**），常规流程：
+
+```bash
+git add -A && git commit -m "..."
+git push origin main
+```
+
+若 `github.com` 直连不稳定（代理 502 / schannel 断连），改走 `api.github.com` 的 API 通道，它把本地领先的提交原样复刻到远端分支（等效 push，并尽量保持 commit sha 与本地一致）：
+
+```bash
+PY="C:/Users/Administrator/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
+"$PY" scripts/push_via_api.py --dry-run   # 先看差异
+"$PY" scripts/push_via_api.py            # 正式推送
+```
+
+Token 位置：`C:/Users/Administrator/.workbuddy/credentials/github_indexcollector_pat`（或环境变量 `GITHUB_TOKEN`）。脚本不会打印 token、不会写入仓库、不会写入 remote URL。
 
 ## 已知局限
 
