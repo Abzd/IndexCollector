@@ -1,0 +1,285 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-04",
+  "window_days": 7,
+  "markets": ["US", "HK", "CN"],
+  "categories": [
+    "股票指数",
+    "固收指数",
+    "多资产指数",
+    "股票ETF",
+    "多资产ETF",
+    "固收ETF",
+    "商品及其他ETF"
+  ],
+  "scope": "仅已正式发布的指数、已成立/已上市的 ETF；不含拟发、获批待发、申报稿",
+  "layers": {
+    "http": "静态 HTML / 公开 JSON / CSV / XLS，用 requests 抓取",
+    "browser": "JS 渲染或反爬，用 agent-browser 真实浏览器",
+    "deferred": "需登录、付费墙或待验证，报告中标注未覆盖"
+  },
+  "sources": [
+    {
+      "id": "us_spdji_press", "market": "US", "org": "S&P Dow Jones Indices", "org_cn": "标普道琼斯指数",
+      "type": "index_provider", "scope": "index", "layer": "http", "parser": "generic_news",
+      "url": "https://press.spglobal.com/", "listing_url": "https://www.spglobal.com/spdji/en/media-center/news-announcements/",
+      "frequency": "weekly", "date_filter": false, "login": false, "js": true,
+      "status": "blocked_fallback", "enabled": true, "rate_qps": 0.5, "category_hint": "index",
+      "note": "主站 Akamai 403，降级到 press.spglobal.com 新闻稿；不绕过反爬"
+    },
+    {
+      "id": "us_msci_media", "market": "US", "org": "MSCI", "org_cn": "明晟",
+      "type": "index_provider", "scope": "index", "layer": "http", "parser": "generic_news",
+      "url": "https://www.msci.com/discover-msci/media-room", "listing_url": "https://ir.msci.com/news-releases",
+      "frequency": "daily", "date_filter": false, "login": false, "js": false,
+      "status": "needs_verification", "enabled": true, "rate_qps": 0.5, "category_hint": "index",
+      "note": "另有 index_ann 公告 PDF 与 index-review 页面"
+    },
+    {
+      "id": "us_ftse_press", "market": "US", "org": "FTSE Russell (LSEG)", "org_cn": "富时罗素",
+      "type": "index_provider", "scope": "index", "layer": "http", "parser": "generic_news",
+      "url": "https://www.lseg.com/en/media-centre/press-releases/ftse-russell", "listing_url": "https://www.lseg.com/zh/ftse-russell/latest-updates",
+      "frequency": "weekly", "date_filter": false, "login": false, "js": false,
+      "status": "needs_verification", "enabled": true, "rate_qps": 0.5, "category_hint": "index", "note": ""
+    },
+    {
+      "id": "us_nasdaq_indexes", "market": "US", "org": "Nasdaq Global Indexes", "org_cn": "纳斯达克指数",
+      "type": "index_provider", "scope": "index", "layer": "http", "parser": "generic_news",
+      "url": "https://indexes.nasdaqomx.com/Index/Directory/", "listing_url": "https://www.nasdaqtrader.com/TraderNews.aspx",
+      "frequency": "daily", "date_filter": false, "login": false, "js": false,
+      "status": "needs_verification", "enabled": true, "rate_qps": 0.5, "category_hint": "index",
+      "note": "TraderNews 旧栏目页已下线，目录页可查 Index ID / 生效日"
+    },
+    {
+      "id": "us_ice_indices", "market": "US", "org": "ICE Data Indices / ICE BofA", "org_cn": "洲际交易所指数",
+      "type": "index_provider", "scope": "index", "layer": "http", "parser": "generic_news",
+      "url": "https://www.theice.com/market-data/indices", "listing_url": "https://www.theice.com/market-data/indices",
+      "frequency": "irregular", "date_filter": false, "login": false, "js": true,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "固收指数",
+      "note": "无专门新指数栏目，多经 LinkedIn 发布；固收指数重要来源但需人工复核"
+    },
+    {
+      "id": "us_bloomberg_press", "market": "US", "org": "Bloomberg Indices", "org_cn": "彭博指数",
+      "type": "index_provider", "scope": "index", "layer": "http", "parser": "generic_news",
+      "url": "https://www.bloomberg.com/company/press/", "listing_url": "https://www.bloombergindices.com/",
+      "frequency": "irregular", "date_filter": false, "login": false, "js": true,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "index", "note": ""
+    },
+    {
+      "id": "us_cboe_insights", "market": "US", "org": "Cboe Global Indices", "org_cn": "芝加哥期权交易所指数",
+      "type": "index_provider", "scope": "index", "layer": "http", "parser": "generic_news",
+      "url": "https://www.cboe.com/insights/", "listing_url": "https://www.cboe.com/insights/",
+      "frequency": "quarterly", "date_filter": false, "login": false, "js": false,
+      "status": "needs_verification", "enabled": true, "rate_qps": 0.5, "category_hint": "index",
+      "note": "季度 Look Back: Index Update Qx 汇总新指数"
+    },
+    {
+      "id": "us_morningstar_indexes", "market": "US", "org": "Morningstar Indexes (原 CRSP)", "org_cn": "晨星指数",
+      "type": "index_provider", "scope": "index", "layer": "http", "parser": "generic_news",
+      "url": "https://www.crsp.org/news/", "listing_url": "https://indexes.morningstar.com/",
+      "frequency": "quarterly", "date_filter": false, "login": false, "js": false,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "index",
+      "note": "CRSP 2026-04 更名 Morningstar Indexes，旧站可能跳转"
+    },
+    {
+      "id": "us_sec_edgar", "market": "US", "org": "SEC EDGAR", "org_cn": "美国证交会",
+      "type": "regulator", "scope": "etf", "layer": "http", "parser": "sec_edgar",
+      "url": "https://efts.sec.gov/LATEST/search-index", "listing_url": "https://www.sec.gov/edgar/search/",
+      "frequency": "realtime", "date_filter": true, "login": false, "js": false,
+      "status": "verified", "enabled": true, "rate_qps": 5.0, "category_hint": "etf",
+      "note": "有 RSS/JSON，需 User-Agent，限 10 req/s。申报稿属拟发，仅用于交叉确认已生效产品"
+    },
+    {
+      "id": "us_etfcom_launches", "market": "US", "org": "ETF.com", "org_cn": "ETF.com",
+      "type": "aggregator", "scope": "etf", "layer": "http", "parser": "etfcom_launches",
+      "url": "https://www.etf.com/etf-launches", "listing_url": "https://www.etf.com/etf-launches",
+      "frequency": "daily", "date_filter": true, "login": false, "js": false,
+      "status": "blocked", "enabled": false, "rate_qps": 0.5, "category_hint": "etf",
+      "note": "2026-12-04 实测：requests 403、agent-browser 亦被 Cloudflare challenge 拦截；按约定标未覆盖，不绕过。ETF.com 可按日期筛选，待其放开后再启用"
+    },
+    {
+      "id": "us_etfiq_launches", "market": "US", "org": "ETFIQ", "org_cn": "ETFIQ",
+      "type": "aggregator", "scope": "etf", "layer": "http", "parser": "etfiq_launches",
+      "url": "https://etfiq.com/launches/", "listing_url": "https://etfiq.com/launches/2026/12",
+      "frequency": "daily", "date_filter": true, "login": false, "js": false,
+      "status": "verified", "enabled": true, "rate_qps": 0.5, "category_hint": "etf",
+      "note": "2026-12-04 实测可用：按月归档 /launches/{YYYY}/{M} 表格含 Ticker、Fund、First traded、Issuer、Category、Expense ratio、Exchange；美国 ETF 主源"
+    },
+    {
+      "id": "us_issuer_news", "market": "US", "org": "iShares / Vanguard / SSGA / Invesco / JPMorgan / Dimensional", "org_cn": "主要 ETF 发行人",
+      "type": "issuer", "scope": "etf", "layer": "deferred", "parser": "none",
+      "url": "https://www.ishares.com/us/about-us/press-room", "listing_url": "",
+      "frequency": "irregular", "date_filter": false, "login": false, "js": true,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "etf",
+      "note": "无固定新发栏目，作为补充源，暂不启用"
+    },
+    {
+      "id": "hk_hsi_notices", "market": "HK", "org": "Hang Seng Indexes Company", "org_cn": "恒生指数有限公司",
+      "type": "index_provider", "scope": "index", "layer": "browser", "parser": "browser_snapshot",
+      "url": "https://www.hsi.com.hk/eng/", "listing_url": "https://www.hsi.com.hk/eng/media-room",
+      "frequency": "daily", "date_filter": false, "login": false, "js": true,
+      "status": "verified", "enabled": true, "rate_qps": 0.3, "category_hint": "index",
+      "note": "通告 PDF 路径形如 /content/dam/wpb/hsil/en_hk/notices/content/YYYYMMDDTHHMMSS.pdf，链接需 DOM 取"
+    },
+    {
+      "id": "hk_hkex_news", "market": "HK", "org": "HKEX", "org_cn": "香港交易所",
+      "type": "exchange", "scope": "both", "layer": "http", "parser": "generic_news",
+      "url": "https://www.hkex.com.hk/News/News-Release?sc_lang=en&Category=Products", "listing_url": "https://www.hkex.com.hk/News/News-Release?sc_lang=en",
+      "frequency": "irregular", "date_filter": true, "login": false, "js": false,
+      "status": "verified", "enabled": true, "rate_qps": 0.5, "category_hint": "index",
+      "note": "产品类新闻稿，含新指数/新产品通告"
+    },
+    {
+      "id": "hk_hkex_new_listings", "market": "HK", "org": "HKEX", "org_cn": "香港交易所",
+      "type": "exchange", "scope": "etf", "layer": "browser", "parser": "browser_snapshot",
+      "url": "https://www.hkex.com.hk/Services/Trading/Securities/Trading-News/Newly-Listed-Securities?sc_lang=en", "listing_url": "https://www.hkex.com.hk/Services/Trading/Securities/Trading-News/Newly-Listed-Securities?sc_lang=en",
+      "frequency": "daily", "date_filter": false, "login": false, "js": true,
+      "status": "verified", "enabled": true, "rate_qps": 0.3, "category_hint": "etf",
+      "note": "2026-12-04 实测：静态 HTML 无表格内容，需 agent-browser 渲染后解析；仅展示近两周，带 * 为待上市日期须排除"
+    },
+    {
+      "id": "hk_sfc_product_list", "market": "HK", "org": "SFC", "org_cn": "香港证监会",
+      "type": "regulator", "scope": "etf", "layer": "http", "parser": "sfc_monthly_xls",
+      "url": "https://apps.sfc.hk/productlistWeb/searchProduct/ETF.do?lang=EN", "listing_url": "https://www.sfc.hk/regulatory-functions/products/list-of-publicly-offered-investment-products/",
+      "frequency": "monthly", "date_filter": false, "login": false, "js": false,
+      "status": "verified", "enabled": true, "rate_qps": 0.3, "category_hint": "etf",
+      "note": "月度 XLS：/-/media/files/PCIP/Monthly-List/{Mon}-{YYYY}-AuthEng.xls。认可≠上市，报告须标注时效局限"
+    },
+    {
+      "id": "hk_hkexnews", "market": "HK", "org": "HKEXnews 披露易", "org_cn": "披露易",
+      "type": "disclosure", "scope": "etf", "layer": "deferred", "parser": "none",
+      "url": "https://www2.hkexnews.hk/new-listings/new-listing-information/main-board", "listing_url": "",
+      "frequency": "daily", "date_filter": true, "login": false, "js": true,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "etf",
+      "note": "上市文件/招股书全文，作为交叉确认源"
+    },
+    {
+      "id": "cn_csindex_launch", "market": "CN", "org": "中证指数有限公司", "org_cn": "中证指数",
+      "type": "index_provider", "scope": "index", "layer": "browser", "parser": "browser_snapshot",
+      "url": "https://www.csindex.com.cn/#/about/newsCenter?typelist=announcement&related_topics=index_launch", "listing_url": "https://www.csindex.com.cn/#/about/newsCenter",
+      "frequency": "irregular", "date_filter": true, "login": false, "js": true,
+      "status": "verified", "enabled": true, "rate_qps": 0.3, "category_hint": "index",
+      "note": "hash 路由 SPA；编制方案 PDF 在 oss-ch.csindex.com.cn；另有 index_rebalance 调样栏目"
+    },
+    {
+      "id": "cn_cnindex_notices", "market": "CN", "org": "深圳证券信息有限公司 / 国证指数", "org_cn": "国证指数",
+      "type": "index_provider", "scope": "index", "layer": "http", "parser": "cnindex",
+      "url": "https://www.cnindex.com.cn/zh_information/notices_news/?act_menu=2", "listing_url": "https://www.cnindex.com.cn/zh_information/notices_news/",
+      "frequency": "irregular", "date_filter": true, "login": false, "js": false,
+      "status": "verified", "enabled": true, "rate_qps": 0.5, "category_hint": "index",
+      "note": "静态公告与 PDF；另有债券估值栏目含深做市利率债/信用债/绿色信用债指数"
+    },
+    {
+      "id": "cn_cbpc_announcements", "market": "CN", "org": "中债金融估值中心", "org_cn": "中债估值中心",
+      "type": "index_provider", "scope": "index", "layer": "http", "parser": "ccdc",
+      "url": "https://www.ccdc.com.cn/cbpc/A161924675/A161924801/A161924865/", "listing_url": "https://www.ccdc.com.cn/cbpc/A161925000_ath/",
+      "frequency": "irregular", "date_filter": true, "login": false, "js": false,
+      "status": "verified", "enabled": true, "rate_qps": 0.5, "category_hint": "固收指数",
+      "note": "产品公告 / 业务动态；固收指数独立栏目，重点来源"
+    },
+    {
+      "id": "cn_chinabond_announcements", "market": "CN", "org": "中国债券信息网", "org_cn": "中国债券信息网",
+      "type": "disclosure", "scope": "index", "layer": "http", "parser": "generic_news",
+      "url": "https://www.chinabond.com.cn/xxwsy/sy_zdgz_ath/", "listing_url": "https://yield.chinabond.com.cn/cbweb-mn/indices/single_index_query",
+      "frequency": "daily", "date_filter": true, "login": false, "js": false,
+      "status": "verified", "enabled": true, "rate_qps": 0.5, "category_hint": "固收指数",
+      "note": "中债指数日评与新指数公告；指数查询页部分 JS"
+    },
+    {
+      "id": "cn_ccxindices_news", "market": "CN", "org": "中诚信指数", "org_cn": "中诚信指数",
+      "type": "index_provider", "scope": "index", "layer": "browser", "parser": "browser_snapshot",
+      "url": "https://www.ccxindices.com/", "listing_url": "https://www.ccxindices.com/news/details",
+      "frequency": "irregular", "date_filter": false, "login": false, "js": true,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "固收指数",
+      "note": "固收 / 多资产指数发布动态，栏目 URL 待复核"
+    },
+    {
+      "id": "cn_cesc_announcements", "market": "CN", "org": "中华交易服务", "org_cn": "中华交易服务",
+      "type": "index_provider", "scope": "index", "layer": "browser", "parser": "browser_snapshot",
+      "url": "https://www.cesc.com/sc/index.html", "listing_url": "https://index.cesc.com/index/pdf/",
+      "frequency": "irregular", "date_filter": false, "login": false, "js": false,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "index",
+      "note": "WebFetch 返回 405 反爬，公告 PDF 形如 Index_Announcement_*.pdf"
+    },
+    {
+      "id": "cn_cfets_shclearing", "market": "CN", "org": "CFETS / 上海清算所", "org_cn": "外汇交易中心 / 上清所",
+      "type": "index_provider", "scope": "index", "layer": "deferred", "parser": "none",
+      "url": "https://www.chinamoney.com.cn/", "listing_url": "https://www.shclearing.com.cn/",
+      "frequency": "irregular", "date_filter": false, "login": false, "js": true,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "固收指数",
+      "note": "债券指数 / 收益率曲线栏目 URL 待定位"
+    },
+    {
+      "id": "cn_sse_etf", "market": "CN", "org": "上海证券交易所 ETF 之家", "org_cn": "上交所",
+      "type": "exchange", "scope": "etf", "layer": "browser", "parser": "browser_snapshot",
+      "url": "https://etf.sse.com.cn/", "listing_url": "https://www.sse.com.cn/assortment/fund/list",
+      "frequency": "daily", "date_filter": true, "login": false, "js": true,
+      "status": "verified", "enabled": true, "rate_qps": 0.3, "category_hint": "etf",
+      "note": "近期发行 / 近期上市 / 基金公告；列表表格 JS 渲染，字段含代码、简称、管理人、上市日期"
+    },
+    {
+      "id": "cn_szse_etf", "market": "CN", "org": "深圳证券交易所", "org_cn": "深交所",
+      "type": "exchange", "scope": "etf", "layer": "browser", "parser": "browser_snapshot",
+      "url": "https://www.szse.cn/market/product/list/etfList/index.html", "listing_url": "https://www.szse.cn/disclosure/fund/etf/index.html",
+      "frequency": "daily", "date_filter": true, "login": false, "js": true,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "etf",
+      "note": "ETF 列表与基金公告页均为 JS；后端 JSON 接口可优先尝试"
+    },
+    {
+      "id": "cn_csrc_eid", "market": "CN", "org": "证监会基金电子披露网站", "org_cn": "证监会",
+      "type": "regulator", "scope": "etf", "layer": "browser", "parser": "browser_snapshot",
+      "url": "https://eid.csrc.gov.cn/fund", "listing_url": "https://eid.csrc.gov.cn/fund",
+      "frequency": "daily", "date_filter": true, "login": false, "js": true,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "etf",
+      "note": "基金合同生效公告 / 份额发售公告 / 上市交易公告书全文，法定集中披露渠道"
+    },
+    {
+      "id": "cn_csrc_neris", "market": "CN", "org": "证监会行政许可公示", "org_cn": "证监会",
+      "type": "regulator", "scope": "etf", "layer": "deferred", "parser": "none",
+      "url": "https://neris.csrc.gov.cn/portal/portalHome/index", "listing_url": "",
+      "frequency": "daily", "date_filter": true, "login": false, "js": true,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "etf",
+      "note": "注册批复属拟发，按收录口径不纳入；仅作背景参考"
+    },
+    {
+      "id": "cn_cninfo_announcements", "market": "CN", "org": "巨潮资讯网", "org_cn": "巨潮资讯网",
+      "type": "disclosure", "scope": "etf", "layer": "http", "parser": "cninfo_announcements",
+      "url": "http://www.cninfo.com.cn/new/hisAnnouncement/query", "listing_url": "http://www.cninfo.com.cn/new/commonUrl/pageOfSearch?url=disclosure/list/search",
+      "frequency": "daily", "date_filter": true, "login": false, "js": false,
+      "status": "verified", "enabled": true, "rate_qps": 1.0, "category_hint": "etf",
+      "note": "POST JSON 接口，可检索基金合同生效公告 / 上市交易公告书；字段含公告标题、日期、PDF 链接"
+    },
+    {
+      "id": "cn_eastmoney_fund", "market": "CN", "org": "东方财富", "org_cn": "东方财富",
+      "type": "aggregator", "scope": "etf", "layer": "http", "parser": "eastmoney_fund",
+      "url": "https://fund.eastmoney.com/js/fundcode_search.js", "listing_url": "https://fund.eastmoney.com/data/fundranking.html",
+      "frequency": "realtime", "date_filter": false, "login": false, "js": false,
+      "status": "verified", "enabled": true, "rate_qps": 0.5, "category_hint": "etf",
+      "note": "开放 JSON 接口，作为 ETF 名录补充；无成立日期字段，需与交易所公告交叉确认"
+    },
+    {
+      "id": "cn_bse", "market": "CN", "org": "北京证券交易所", "org_cn": "北交所",
+      "type": "exchange", "scope": "index", "layer": "deferred", "parser": "none",
+      "url": "https://www.bse.cn/disclosure/announcement.html", "listing_url": "https://www.bse.cn/",
+      "frequency": "irregular", "date_filter": false, "login": false, "js": true,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "股票指数",
+      "note": "仅北证 50 等指数信息，暂无独立 ETF 栏目"
+    },
+    {
+      "id": "cn_amac", "market": "CN", "org": "中国证券投资基金业协会", "org_cn": "基金业协会",
+      "type": "regulator", "scope": "etf", "layer": "deferred", "parser": "none",
+      "url": "https://gs.amac.org.cn/", "listing_url": "https://www.amac.org.cn/",
+      "frequency": "irregular", "date_filter": false, "login": true, "js": true,
+      "status": "needs_verification", "enabled": false, "rate_qps": 0.3, "category_hint": "etf",
+      "note": "公示偏私募，公募 ETF 不适用；数据报送需登录"
+    },
+    {
+      "id": "cn_wind_choice", "market": "CN", "org": "Wind / Choice", "org_cn": "万得 /  Choice",
+      "type": "aggregator", "scope": "both", "layer": "deferred", "parser": "none",
+      "url": "https://www.wind.com.cn/", "listing_url": "https://choice.eastmoney.com/",
+      "frequency": "realtime", "date_filter": true, "login": true, "js": true,
+      "status": "paid_wall", "enabled": false, "rate_qps": 0.0, "category_hint": "both",
+      "note": "需付费登录，不绕过；仅在用户自行授权后作为补充"
+    }
+  ]
+}
